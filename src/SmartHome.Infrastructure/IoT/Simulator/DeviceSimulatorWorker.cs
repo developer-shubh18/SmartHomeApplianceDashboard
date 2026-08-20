@@ -117,6 +117,23 @@ public class DeviceSimulatorWorker : BackgroundService
                             ));
                             await telemetryRepo.RecordBatchAsync(entities, stoppingToken);
                         }
+
+                        // Process real-time anomaly detection & automation rules
+                        var anomalyService = scope.ServiceProvider.GetService<IAnomalyService>();
+                        var automationService = scope.ServiceProvider.GetService<IAutomationService>();
+
+                        foreach (var item in telemetryList)
+                        {
+                            if (anomalyService != null)
+                            {
+                                await anomalyService.ProcessTelemetryForAnomaliesAsync(item, stoppingToken);
+                            }
+
+                            if (automationService != null)
+                            {
+                                await automationService.EvaluateRulesAsync(item, stoppingToken);
+                            }
+                        }
                     }
                 }
             }

@@ -10,6 +10,7 @@ public interface IApplianceHubClient
     Task ApplianceToggled(ApplianceDto appliance);
     Task TelemetryReceived(DeviceTelemetryDto telemetry);
     Task StatsChanged(DashboardStatsDto stats);
+    Task AnomalyDetected(AnomalyDto anomaly);
 }
 
 public interface IRealtimeNotifier
@@ -20,4 +21,5 @@ public interface IRealtimeNotifier
     Task NotifyApplianceToggledAsync(ApplianceDto appliance, CancellationToken cancellationToken = default);
     Task NotifyTelemetryReceivedAsync(DeviceTelemetryDto telemetry, CancellationToken cancellationToken = default);
     Task NotifyStatsChangedAsync(DashboardStatsDto stats, CancellationToken cancellationToken = default);
+    Task NotifyAnomalyDetectedAsync(AnomalyDto anomaly, CancellationToken cancellationToken = default);
 }

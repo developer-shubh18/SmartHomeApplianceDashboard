@@ -1,50 +1,67 @@
-# 🎤 Smart Home Dashboard: Presentation & Demo Guide
+# 🎤 Smart Home Enterprise Dashboard: Comprehensive Presentation & Demo Guide
 
-> **Created for your presentation:** A step-by-step guide, demo script, architecture cheat sheet, and answers to evaluator questions.
+> **Prepared for Your Presentation:** A minute-by-minute presentation script, live demo walkthrough with exact payload examples, architecture breakdown, and high-scoring evaluator Q&A.
 
 ---
 
 ## ⏱️ 30-Second Elevator Pitch
 
-> *"Good morning/afternoon! Today I am presenting the **Smart Home Appliance Enterprise IoT Platform** built with **.NET 10**, **C#**, **MS SQL Server / Dapper**, **SignalR WebSockets**, **JWT Authentication & Multi-Tenancy**, and **Time-Series Energy Analytics & Redis Caching**.*
+> *"Good morning/afternoon! Today I am presenting the **Smart Home Appliance Enterprise IoT Platform** built with **.NET 10**, **C#**, **MS SQL Server / Dapper**, **SignalR WebSockets**, **JWT Authentication & Multi-Tenancy**, **Time-Series Energy Analytics ($/kWh)**, and **AI Anomaly Detection & Forecasting**.*
 > 
-> *It solves the real-world problem of home energy management by providing **sub-second real-time power telemetry**, **role-based appliance remote control**, **household multi-tenant data isolation**, **smart energy cost calculation ($/kWh)**, and an **IoT device simulation engine** capable of streaming live power fluctuations directly into a reactive dashboard."*
+> *It addresses modern household energy management by delivering **sub-second real-time power telemetry**, **automated electrical overload cutoff protection**, **24-hour predictive energy forecasting**, and **complete multi-tenant household data isolation**."*
 
 ---
 
-## 🔑 Pre-Configured Demo Accounts
+## 🔑 Demo Presentation Credentials
 
-Keep these credentials ready during your presentation:
+Keep this reference table ready on your side monitor:
 
-| Account | Email | Password | Role | Tenant / Scope | What You Can Demo |
+| Account | Email | Password | Role | Household / Scope | What You Can Demo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@smarthome.io` | `Admin@123` | `Admin` | Tenant 1 (Primary Home) | Full CRUD, State Toggle, Simulator Control, Energy Analytics |
-| **HomeOwner** | `user@smarthome.io` | `User@123` | `HomeOwner` | Tenant 1 (Primary Home) | View & Toggle Devices, Create/Edit Devices, Analytics |
+| **Admin** | `admin@smarthome.io` | `Admin@123` | `Admin` | Tenant 1 (Primary Home) | Full CRUD, State Toggle, Simulator, AI Forecast, Automations, Anomalies |
+| **HomeOwner** | `user@smarthome.io` | `User@123` | `HomeOwner` | Tenant 1 (Primary Home) | View & Toggle Devices, Create Rules, Resolve Anomalies |
 | **Guest** | `guest@smarthome.io` | `Guest@123` | `Guest` | Tenant 2 (Demo Studio Home) | View Only — Attempting to Delete returns **403 Forbidden**! |
 
 ---
 
-## 🎬 Step-by-Step Live Demo Script (7-Minute Walkthrough)
+## 🎬 Minute-by-Minute Live Demo Script (8 Minutes)
 
-### Step 1: Launch the Application (30 seconds)
-Open the terminal in the project directory and run:
-```bash
-dotnet run --project src/SmartHome.Api/SmartHome.Api.csproj
 ```
-Open your browser to:
-- **Dashboard:** `https://localhost:5001` (or port in terminal)
-- **Swagger / OpenAPI:** `https://localhost:5001/swagger`
+┌─────────────────┬────────────────────────────────────────────────────────┐
+│ Time Window     │ Focus Area & Activity                                  │
+├─────────────────┼────────────────────────────────────────────────────────┤
+│ 00:00 - 00:45   │ Project Intro, Problem Statement & Tech Stack Overview │
+│ 00:45 - 02:15   │ Live Dashboard Demo, WebSockets & Instant Remote Toggle│
+│ 02:15 - 03:45   │ Swagger API: Time-Series Energy Analytics & AI Forecast│
+│ 03:45 - 05:00   │ AI Anomaly Detection & Smart Automation Rules Demo     │
+│ 05:00 - 06:15   │ JWT Authentication, RBAC (403 Forbidden) & Multi-Tenant│
+│ 06:15 - 07:15   │ Automated Testing Suite (71 Tests Passing)             │
+│ 07:15 - 08:00   │ Architectural Recap & Conclusion                       │
+└─────────────────┴────────────────────────────────────────────────────────┘
+```
 
 ---
 
-### Step 2: Show the Real-Time Dashboard & WebSockets (1.5 minutes)
+### Step 1: Launch the Application (00:00 - 00:45)
+Open the terminal in the workspace directory and execute:
+```bash
+dotnet run --project src/SmartHome.Api/SmartHome.Api.csproj
+```
+Open two browser tabs:
+1. **Interactive Dashboard:** `https://localhost:5001/` (or port printed in terminal)
+2. **Swagger / OpenAPI Documentation:** `https://localhost:5001/swagger`
+
+---
+
+### Step 2: Show the Real-Time WebSockets Dashboard (00:45 - 02:15)
 1. **Highlight the Top Stats Cards:**
-   - **Active Appliances:** Shows active count vs total appliances (e.g., `4 / 7`).
-   - **Total Active Power:** Live wattage draw (e.g., `515 W`).
-   - **Configured Rooms:** Total rooms categorized.
+   - **Active Appliances:** Shows active count vs total appliances (e.g. `4 / 7`).
+   - **Total Active Power:** Live aggregate wattage draw (e.g. `515 W`).
+   - **Configured Rooms:** Total rooms categorized (Living Room, Kitchen, Bedroom, etc.).
 2. **Point Out the Green Status Badge:**
-   - Notice the badge at the top right: `🟢 Live Connected`. Explain that this is a persistent **SignalR WebSocket connection** streaming live updates.
-3. **Show Dynamic Power Fluctuations:**
+   - Show the badge at the top right: `🟢 Live Connected`.
+   - *Explain:* *"This is an active **SignalR WebSocket connection** pushing live telemetry to the browser without polling."*
+3. **Show Live Dynamic Power Fluctuations:**
    - Point to the live power ratings in the table and the **Chart.js bar chart**. Active devices experience realistic ±5% to ±10% dynamic fluctuations in wattage generated by the background **IoT Telemetry Worker**.
 4. **Demonstrate Instant Remote Toggle (No Page Refresh):**
    - Click **"Turn Off"** on the *Smart OLED TV*.
@@ -60,21 +77,51 @@ Open your browser to:
 
 ---
 
-### Step 3: Show Energy & Cost Analytics ($/kWh) in Swagger (1.5 minutes)
-1. In Swagger UI (`/swagger`), expand **Telemetry API**:
-2. **Execute `GET /api/telemetry/analytics`:**
-   - Shows live calculated metrics:
-     - `totalKWhToday`: e.g. `3.82 kWh`
-     - `estimatedCostToday`: e.g. `$0.57` (at $0.15/kWh utility rate)
-     - `totalKWhThisMonth`: projected monthly electricity usage
-     - `peakWattsToday`: highest load recorded (e.g. `2,200 W`)
-     - `carbonFootprintKg`: equivalent carbon footprint in kg CO₂
-3. **Execute `GET /api/telemetry/history/1?range=24h`:**
-   - Returns a timestamped 24-hour historical time-series curve for the Smart OLED TV, showing daytime vs. nighttime power usage trends.
+### Step 3: Show Energy & Cost Analytics ($/kWh) in Swagger (02:15 - 03:45)
+1. Switch to the **Swagger UI** tab (`/swagger`).
+2. Expand **Telemetry API**:
+   - **Execute `GET /api/telemetry/analytics`:**
+     - Shows calculated metrics:
+       ```json
+       {
+         "totalKWhToday": 3.85,
+         "estimatedCostToday": 0.58,
+         "totalKWhThisMonth": 109.73,
+         "estimatedCostThisMonth": 16.46,
+         "peakWattsToday": 2200,
+         "carbonFootprintKg": 1.48,
+         "utilityRatePerKWh": 0.15
+       }
+       ```
+     - *Explain:* *"Power in Watts is integrated into kilowatt-hours ($kWh = \frac{Watts \times Hours}{1000}$) and multiplied by the utility rate ($0.15/kWh) to estimate daily/monthly electricity expenses."*
+   - **Execute `GET /api/telemetry/history/1?range=24h`:**
+     - Shows the 24-hour historical time-series curve for the Smart OLED TV, displaying daytime vs. nighttime power usage trends.
 
 ---
 
-### Step 4: Show JWT Authentication & RBAC in Swagger (1.5 minutes)
+### Step 4: Show AI Anomaly Detection & Automations (03:45 - 05:00)
+1. Expand **Anomalies API**:
+   - **Execute `GET /api/anomalies`:**
+     - Displays active detected anomalies (e.g. *High Power Spike* on AC Unit drawing 1550W vs 1200W rating, or *Standby Phantom Load* on Refrigerator).
+   - **Execute `PATCH /api/anomalies/1/resolve`** with body:
+     ```json
+     {
+       "anomalyId": 1,
+       "resolutionNote": "Inspected appliance; voltage fluctuation stabilized."
+     }
+     ```
+     - Status updates to `isResolved: true` with a timestamped resolution note.
+2. Expand **Forecast API**:
+   - **Execute `GET /api/forecast/energy`:**
+     - Shows the **24-hour predictive hourly energy consumption curve**, modeling diurnal peaks (morning routine & evening peak) and projecting tomorrow's electricity costs.
+3. Expand **Automations API**:
+   - **Execute `GET /api/automations`:**
+     - Shows pre-configured rules: *Auto-Cutoff Overload Protection (>2500W)*.
+     - *Explain:* *"When an IoT device triggers an electrical overload, the automation engine automatically executes safety cutoffs, turning off the device without human intervention."*
+
+---
+
+### Step 5: Show JWT Authentication & RBAC (05:00 - 06:15)
 1. Switch to `POST /api/auth/login` $\rightarrow$ Click **"Try it out"**.
 2. Send payload:
    ```json
@@ -88,24 +135,20 @@ Open your browser to:
 5. **Demonstrate Role Security (Guest Restriction):**
    - Log in with `guest@smarthome.io` / `Guest@123` (Role: `Guest`).
    - Try calling `DELETE /api/appliances/1` $\rightarrow$ Returns **403 Forbidden** (Guest cannot delete appliances).
+6. **Demonstrate Multi-Tenant Isolation:**
+   - In Swagger, with `tenant_id: 1` (Admin/HomeOwner), `GET /api/appliances` returns Household 1 devices.
+   - With `tenant_id: 2` (Guest on Home 2), `GET /api/appliances` returns only Household 2 devices (Studio TV, Mini Fridge).
 
 ---
 
-### Step 5: Show Multi-Tenant Household Data Isolation (1 minute)
-1. In Swagger, with `tenant_id: 1` (Admin or HomeOwner), `GET /api/appliances` returns Household 1 devices.
-2. With `tenant_id: 2` (Guest login on Home 2), `GET /api/appliances` returns only Household 2 devices (Studio TV, Mini Fridge).
-3. **Explain to evaluators:** *"Data is strictly isolated per household at the database and repository level, preventing cross-tenant leakage."*
-
----
-
-### Step 6: Show Automated Tests (1 minute)
-Open a new terminal tab and run:
+### Step 6: Show Automated Tests (06:15 - 07:15)
+Open a terminal tab and run:
 ```bash
 dotnet test SmartHome.slnx
 ```
-Show that **all 59 NUnit tests pass (100% success)** across:
-- **Unit Tests (40):** Services, validation rules, MQTT parser, JWT token service, AuthService, Caching service, Telemetry & Energy calculations.
-- **Integration Tests (19):** REST API endpoints, Telemetry History & Analytics, JWT authentication & RBAC authorization policies, Multi-tenant data scoping, and SignalR WebSocket event broadcasting.
+Show that **all 71 NUnit tests pass (100% success)** across:
+- **Unit Tests (47):** Services, validation rules, AI anomaly detector, 24-hour energy forecasting, automations evaluator, MQTT parser, JWT token service, AuthService, Caching service.
+- **Integration Tests (24):** REST API endpoints, Telemetry History & Analytics, Anomalies, Forecast, Automations, JWT auth & RBAC, Multi-tenant data scoping, and SignalR WebSocket broadcasting.
 
 ---
 
@@ -113,25 +156,29 @@ Show that **all 59 NUnit tests pass (100% success)** across:
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ 1. SmartHome.Domain (Core)                             │
-│    • Entities: Appliance, Room, User, Telemetry, Logs  │
-│    • Enums: UserRole (Admin, HomeOwner, Guest)         │
+│ 1. SmartHome.Domain (Core Model)                       │
+│    • Pure Entities: Appliance, Room, User, Telemetry,  │
+│      ApplianceAnomaly, AutomationRule, Logs            │
+│    • Domain Enums: UserRole, AnomalySeverity, Action   │
 ├────────────────────────────────────────────────────────┤
 │ 2. SmartHome.Application (Business Logic & Analytics)  │
 │    • DTOs (ApplianceDto, AuthDtos, EnergyAnalyticsDto) │
 │    • FluentValidation (Input validation rules)         │
-│    • ApplianceService, TelemetryService & IAuthService │
+│    • Services: Appliance, Telemetry, Anomaly, Forecast,│
+│      Automation, AuthService                           │
 │    • ICacheService (Distributed / In-Memory caching)   │
 ├────────────────────────────────────────────────────────┤
-│ 3. SmartHome.Infrastructure (Data, Security, IoT)      │
-│    • SqlApplianceRepository & SqlTelemetryRepository   │
-│    • InMemory repositories (Zero-config dev fallback)  │
+│ 3. SmartHome.Infrastructure (Data, Security, AI, IoT)  │
+│    • AnomalyDetectionEngine (Z-score & Overload check) │
+│    • EnergyForecastingEngine (24h Diurnal load curve)  │
+│    • AutomationRulesEvaluator (Safety cut-off actions) │
+│    • Repositories (Sql & InMemory zero-config fallback)│
 │    • CacheService (MemoryCache / Redis hybrid)         │
 │    • JwtTokenService & PasswordHasher (HMAC-SHA256)    │
 │    • MqttIngestionWorker & DeviceSimulatorWorker       │
 ├────────────────────────────────────────────────────────┤
 │ 4. SmartHome.Api (Presentation, Security & Hubs)       │
-│    • REST Web API & Telemetry Controllers              │
+│    • REST Web API, Telemetry, Anomalies & Forecast APIs│
 │    • JWT Bearer Auth & ASP.NET Core RateLimiter        │
 │    • SignalR Hub (/hubs/appliances)                    │
 │    • RFC 7807 ProblemDetails Global Error Middleware   │
@@ -143,25 +190,30 @@ Show that **all 59 NUnit tests pass (100% success)** across:
 
 ## ❓ Evaluator / Interview Q&A Cheatsheet
 
-### Q1: "How do you calculate energy consumption and electricity cost in real time?"
-> **Answer:** *"Power is transmitted in Watts ($W$). The system converts active power into kilowatt-hours ($kWh = \frac{Watts \times Hours}{1000}$). We aggregate these time-series readings and multiply by the household utility rate ($0.15/kWh) to estimate real-time daily and monthly electricity costs, as well as environmental carbon footprint metrics (0.385 kg CO₂/kWh)."*
+### Q1: "Why did you choose Clean Architecture?"
+> **Answer:** *"Clean Architecture enforces the Dependency Rule: inner layers (Domain and Application) never depend on outer infrastructure frameworks or databases. This makes our core business rules and calculations fully testable without needing a database connection, and allows us to easily swap out data providers (e.g. In-Memory to SQL Server) or frontend technologies (Razor to Angular) without changing domain logic."*
 
-### Q2: "How does the caching strategy work in your application?"
-> **Answer:** *"We built an `ICacheService` abstraction with an ultra-fast hybrid architecture. Dashboard telemetry stats (`/api/appliances/stats`) and analytics queries are cached for 10-30 seconds. Crucially, we implemented **cache invalidation on mutation**: whenever an appliance is added, updated, toggled, or deleted, the cache for that specific household tenant is automatically evicted so data is always accurate."*
+### Q2: "How does the AI Anomaly Detection work in real time?"
+> **Answer:** *"As telemetry ticks arrive from IoT devices or the background simulator, the `AnomalyDetectionEngine` performs statistical comparison against the appliance's baseline rating. It flags critical electrical overloads (>180% of rating or >2500W), power spikes (>140%), and standby phantom loads (>25W when OFF). When an anomaly is identified, it persists the anomaly and immediately broadcasts an `AnomalyDetected` event via SignalR to connected clients."*
 
-### Q3: "How is security and authentication handled in your platform?"
-> **Answer:** *"We use standard **JWT Bearer Authentication** with HMAC-SHA256 signatures. When a user authenticates via `/api/auth/login`, we issue a token with identity claims (`sub`, `email`, `role`, and `tenant_id`). ASP.NET Core middleware validates the signature and lifetime on every request, and controllers enforce role-based authorization attributes (e.g. `[Authorize(Roles = "Admin")]`)."*
+### Q3: "How does the 24-hour AI Energy Forecasting work?"
+> **Answer:** *"The `EnergyForecastingEngine` utilizes time-series diurnal modeling. It analyzes the current active household base load and applies hourly multipliers corresponding to real-world residential usage patterns (morning breakfast routines, daytime dips, evening cooking/AC peaks, and night-time troughs). It calculates forecasted kilowatt-hours and projects tomorrow's utility expenditure at the configured utility rate ($0.15/kWh)."*
 
-### Q4: "How does Multi-Tenancy work?"
+### Q4: "How does your caching strategy ensure data consistency?"
+> **Answer:** *"We built an `ICacheService` abstraction with an ultra-fast hybrid architecture. Dashboard stats, forecasts, and analytics queries are cached for 10-60 seconds with **cache invalidation on mutation**: whenever an appliance is added, updated, toggled, or deleted, the cache for that specific household tenant is automatically evicted so data is always accurate."*
+
+### Q5: "How does Multi-Tenancy work?"
 > **Answer:** *"Every appliance, room, telemetry reading, and audit log is tagged with a `TenantId`. When an authenticated request arrives, the `CurrentUserContext` extracts the user's `tenant_id` claim from the JWT token and scopes repository queries strictly to that household, preventing any data cross-talk between different users."*
 
-### Q5: "What testing framework did you choose and why?"
-> **Answer:** *"We used **NUnit 4** paired with **FluentAssertions** and **Moq**. We have 40 unit tests and 19 integration tests using `WebApplicationFactory` to verify real HTTP endpoints, JWT authentication policies, role permissions, telemetry history, and SignalR WebSocket message delivery."*
+### Q6: "What testing framework did you choose and why?"
+> **Answer:** *"We used **NUnit 4** paired with **FluentAssertions** and **Moq**. We have 47 unit tests and 24 integration tests using `WebApplicationFactory` to verify real HTTP endpoints, JWT authentication policies, role permissions, telemetry history, anomalies, forecasting, and SignalR WebSocket message delivery."*
 
 ---
 
-## 🏁 Summary Checklist Before You Present
-- [ ] Run `dotnet test SmartHome.slnx` (All 59 tests pass).
-- [ ] Run `dotnet run --project src/SmartHome.Api/SmartHome.Api.csproj`.
-- [ ] Open `https://localhost:5001/` in one browser window and `/swagger` in another.
-- [ ] Keep this guide open on your side screen!
+## 🛠️ Quick Troubleshooting Guide (Just in Case)
+
+| Problem | Cause | Quick Fix |
+| :--- | :--- | :--- |
+| **Port 5001 Already in Use** | Previous instance still running in background. | Run `lsof -i :5001` or `dotnet run` will automatically pick an available port printed in the terminal. |
+| **SignalR Badge Shows Disconnected** | Backend dev server restarted while browser was open. | Simply refresh the browser page (`Ctrl+R` / `Cmd+R`). |
+| **Getting 401 Unauthorized in Swagger** | JWT Token expired or missing. | Call `POST /api/auth/login`, copy the new token, click **Authorize** in Swagger, and paste it. |

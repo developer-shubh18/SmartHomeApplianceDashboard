@@ -44,7 +44,6 @@ public class SignalRRealtimeNotifier : IRealtimeNotifier
 
     public async Task NotifyTelemetryReceivedAsync(DeviceTelemetryDto telemetry, CancellationToken cancellationToken = default)
     {
-        // Broadcast to all clients and to the specific room group
         await _hubContext.Clients.All.TelemetryReceived(telemetry);
         if (!string.IsNullOrWhiteSpace(telemetry.Room))
         {
@@ -55,5 +54,11 @@ public class SignalRRealtimeNotifier : IRealtimeNotifier
     public async Task NotifyStatsChangedAsync(DashboardStatsDto stats, CancellationToken cancellationToken = default)
     {
         await _hubContext.Clients.All.StatsChanged(stats);
+    }
+
+    public async Task NotifyAnomalyDetectedAsync(AnomalyDto anomaly, CancellationToken cancellationToken = default)
+    {
+        _logger.LogWarning("Broadcasting AnomalyDetected alert for Appliance {Name} (Severity: {Severity})...", anomaly.ApplianceName, anomaly.Severity);
+        await _hubContext.Clients.All.AnomalyDetected(anomaly);
     }
 }

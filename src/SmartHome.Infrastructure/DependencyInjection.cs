@@ -46,6 +46,9 @@ public static class DependencyInjection
             services.AddSingleton<ITelemetryRepository, InMemoryTelemetryRepository>();
         }
 
+        // Intelligence & Automation Repository
+        services.AddSingleton<IIntelligenceRepository, InMemoryIntelligenceRepository>();
+
         // Caching Layer
         services.AddMemoryCache();
         services.AddSingleton<ICacheService, CacheService>();
@@ -56,6 +59,11 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddScoped<ICurrentUserContext, CurrentUserContext>();
         services.AddScoped<IAuthService, AuthService>();
+
+        // AI & Automation Services
+        services.AddScoped<IAnomalyService, AnomalyService>();
+        services.AddScoped<IForecastService, ForecastService>();
+        services.AddScoped<IAutomationService, AutomationService>();
 
         // MQTT Configuration & Ingestion Worker
         services.Configure<MqttOptions>(configuration.GetSection(MqttOptions.SectionName));
