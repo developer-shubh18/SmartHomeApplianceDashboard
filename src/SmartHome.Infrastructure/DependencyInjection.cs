@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SmartHome.Application.Interfaces;
+using SmartHome.Infrastructure.Caching;
 using SmartHome.Infrastructure.Data;
 using SmartHome.Infrastructure.IoT.Mqtt;
 using SmartHome.Infrastructure.IoT.Simulator;
@@ -30,12 +32,23 @@ public static class DependencyInjection
                 var logger = sp.GetRequiredService<ILogger<SqlApplianceRepository>>();
                 return new SqlApplianceRepository(connectionString, logger);
             });
+
+            services.AddScoped<ITelemetryRepository>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<SqlTelemetryRepository>>();
+                return new SqlTelemetryRepository(connectionString, logger);
+            });
         }
         else
         {
-            // Register singleton InMemory repository so state is preserved across web requests in dev mode
+            // Register singleton InMemory repositories so state is preserved across web requests in dev mode
             services.AddSingleton<IApplianceRepository, InMemoryApplianceRepository>();
+            services.AddSingleton<ITelemetryRepository, InMemoryTelemetryRepository>();
         }
+
+        // Caching Layer
+        services.AddMemoryCache();
+        services.AddSingleton<ICacheService, CacheService>();
 
         // Security & Authentication Services
         services.AddHttpContextAccessor();

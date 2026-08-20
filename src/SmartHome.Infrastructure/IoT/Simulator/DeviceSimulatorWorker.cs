@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using SmartHome.Application.DTOs;
 using SmartHome.Application.Interfaces;
+using SmartHome.Domain.Entities;
 
 namespace SmartHome.Infrastructure.IoT.Simulator;
 
@@ -101,6 +102,21 @@ public class DeviceSimulatorWorker : BackgroundService
 
                         // Broadcast aggregated live stats update
                         await _notifier.NotifyStatsChangedAsync(liveStats, stoppingToken);
+
+                        // Persist telemetry batch to repository
+                        var telemetryRepo = scope.ServiceProvider.GetService<ITelemetryRepository>();
+                        if (telemetryRepo != null)
+                        {
+                            var entities = telemetryList.Select(t => new DeviceTelemetry(
+                                t.ApplianceId,
+                                t.Watts,
+                                t.Voltage,
+                                t.CurrentAmps,
+                                tenantId: 1,
+                                t.Timestamp
+                            ));
+                            await telemetryRepo.RecordBatchAsync(entities, stoppingToken);
+                        }
                     }
                 }
             }

@@ -15,6 +15,7 @@ public class ApplianceService : IApplianceService
     private readonly IValidator<CreateApplianceDto> _createValidator;
     private readonly IValidator<UpdateApplianceDto> _updateValidator;
     private readonly IRealtimeNotifier _notifier;
+    private readonly ICacheService? _cacheService;
     private readonly ICurrentUserContext? _currentUserContext;
     private readonly ILogger<ApplianceService> _logger;
 
@@ -24,7 +25,8 @@ public class ApplianceService : IApplianceService
         IValidator<UpdateApplianceDto> updateValidator,
         IRealtimeNotifier notifier,
         ILogger<ApplianceService> logger,
-        ICurrentUserContext? currentUserContext = null)
+        ICurrentUserContext? currentUserContext = null,
+        ICacheService? cacheService = null)
     {
         _repository = repository;
         _createValidator = createValidator;
@@ -32,9 +34,19 @@ public class ApplianceService : IApplianceService
         _notifier = notifier;
         _logger = logger;
         _currentUserContext = currentUserContext;
+        _cacheService = cacheService;
     }
 
     private int CurrentTenantId => _currentUserContext?.TenantId ?? 1;
+
+    private async Task InvalidateStatsCacheAsync(CancellationToken cancellationToken)
+    {
+        if (_cacheService != null)
+        {
+            await _cacheService.RemoveAsync($"dashboard_stats_tenant_{CurrentTenantId}", cancellationToken);
+            await _cacheService.RemoveAsync($"energy_analytics_tenant_{CurrentTenantId}", cancellationToken);
+        }
+    }
 
     public async Task<IReadOnlyList<ApplianceDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -74,6 +86,9 @@ public class ApplianceService : IApplianceService
         _logger.LogInformation("Created new appliance '{ApplianceName}' with ID {ApplianceId} in tenant {TenantId}.", appliance.Name, id, CurrentTenantId);
         var createdDto = MapToDto(appliance);
 
+        // Invalidate cached stats
+        await InvalidateStatsCacheAsync(cancellationToken);
+
         // Broadcast real-time creation and refreshed stats
         await _notifier.NotifyApplianceCreatedAsync(createdDto, cancellationToken);
         var stats = await _repository.GetStatsAsync(CurrentTenantId, cancellationToken);
@@ -112,6 +127,9 @@ public class ApplianceService : IApplianceService
         _logger.LogInformation("Updated appliance ID {ApplianceId} in tenant {TenantId}.", id, CurrentTenantId);
         var updatedDto = MapToDto(existing);
 
+        // Invalidate cached stats
+        await InvalidateStatsCacheAsync(cancellationToken);
+
         // Broadcast real-time update and refreshed stats
         await _notifier.NotifyApplianceUpdatedAsync(updatedDto, cancellationToken);
         var stats = await _repository.GetStatsAsync(CurrentTenantId, cancellationToken);
@@ -134,6 +152,9 @@ public class ApplianceService : IApplianceService
 
         await _repository.DeleteAsync(id, CurrentTenantId, cancellationToken);
         _logger.LogInformation("Deleted appliance ID {ApplianceId} from tenant {TenantId}.", id, CurrentTenantId);
+
+        // Invalidate cached stats
+        await InvalidateStatsCacheAsync(cancellationToken);
 
         // Broadcast real-time deletion and refreshed stats
         await _notifier.NotifyApplianceDeletedAsync(id, cancellationToken);
@@ -161,6 +182,9 @@ public class ApplianceService : IApplianceService
         _logger.LogInformation("Toggled appliance ID {ApplianceId} to {Status} in tenant {TenantId}.", id, updated.IsOn ? "ON" : "OFF", CurrentTenantId);
         var toggledDto = MapToDto(updated);
 
+        // Invalidate cached stats
+        await InvalidateStatsCacheAsync(cancellationToken);
+
         // Broadcast real-time toggle and refreshed stats
         await _notifier.NotifyApplianceToggledAsync(toggledDto, cancellationToken);
         var stats = await _repository.GetStatsAsync(CurrentTenantId, cancellationToken);
@@ -176,7 +200,24 @@ public class ApplianceService : IApplianceService
 
     public async Task<DashboardStatsDto> GetStatsAsync(CancellationToken cancellationToken = default)
     {
-        return await _repository.GetStatsAsync(CurrentTenantId, cancellationToken);
+        var cacheKey = $"dashboard_stats_tenant_{CurrentTenantId}";
+        if (_cacheService != null)
+        {
+            var cached = await _cacheService.GetAsync<DashboardStatsDto>(cacheKey, cancellationToken);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        var stats = await _repository.GetStatsAsync(CurrentTenantId, cancellationToken);
+
+        if (_cacheService != null)
+        {
+            await _cacheService.SetAsync(cacheKey, stats, TimeSpan.FromSeconds(10), cancellationToken);
+        }
+
+        return stats;
     }
 
     private static ApplianceDto MapToDto(Appliance a) =>

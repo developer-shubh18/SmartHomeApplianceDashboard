@@ -13,7 +13,9 @@ public static class DependencyInjection
     {
         services.AddScoped<IValidator<CreateApplianceDto>, CreateApplianceValidator>();
         services.AddScoped<IValidator<UpdateApplianceDto>, UpdateApplianceValidator>();
+
         services.AddScoped<IApplianceService, ApplianceService>();
+        services.AddScoped<ITelemetryService, TelemetryService>();
 
         return services;
     }
