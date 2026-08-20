@@ -1,70 +1,95 @@
-# 🏠 Smart Home Appliance Dashboard
+# 🏠 Smart Home Appliance Enterprise Dashboard
 
-A full-stack ASP.NET Core MVC web application with REST Web API, ADO.NET MS SQL integration, and a responsive HTML5/CSS3/JavaScript UI featuring real-time power monitoring, CRUD operations, and live search across home appliances.
+A production-grade, Clean Architecture ASP.NET Core (.NET 10) IoT platform with high-throughput REST Web API, SignalR WebSockets, JWT Authentication & Role-Based Access Control (RBAC), Multi-Tenant Household Data Isolation, async Dapper & SQL Server integration, and a full NUnit automated test suite (48 tests).
 
-## Tech Stack
+---
 
-- **Backend:** ASP.NET Core MVC (.NET 10), C#, Web API, ADO.NET
-- **Database:** MS SQL Server
-- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js
-- **API Docs:** Swagger / OpenAPI
+## 🛠️ Tech Stack
 
-## Features
+- **Backend:** ASP.NET Core (.NET 10), C#, Web API, SignalR WebSockets, Async Dapper / ADO.NET
+- **Security:** JWT Bearer Authentication, Role-Based Access Control (Admin, HomeOwner, Guest), ASP.NET Core RateLimiter (120 req/min)
+- **Multi-Tenancy:** Automated `TenantId` household data isolation
+- **IoT Ingestion:** MQTTnet 4.3 gateway & background IoT device power fluctuation simulator
+- **Database:** MS SQL Server / Azure SQL (with auto-migrating embedded SQL scripts & zero-config In-Memory fallback)
+- **Validation & Errors:** FluentValidation, RFC 7807 `ProblemDetails`
+- **Testing:** NUnit 4, Moq, FluentAssertions, `WebApplicationFactory`, SignalR client test harness
+- **Frontend:** Angular (Target) & responsive Bootstrap 5 Razor UI with live WebSockets stream
+- **API Documentation:** Swagger / OpenAPI UI with JWT Authorize support
 
-- Dashboard with live stats (active appliances, total power usage)
-- Power usage bar chart by room (Chart.js)
-- Live search filter (JavaScript)
-- Full CRUD — Add, Edit, Delete appliances
-- Toggle ON/OFF per appliance
-- REST API at `/api/appliances` with Swagger UI at `/swagger`
-- Repository pattern with ADO.NET (swappable to in-memory for dev)
+---
 
-## Getting Started
+## 🔑 Pre-Configured Presentation Accounts
 
-### Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- MS SQL Server (optional — falls back to in-memory if not configured)
+Use these accounts to test login and permissions in Swagger UI (`/swagger`) or via `/api/auth/login`:
 
-### Run locally
+| Role | Email | Password | Tenant / Scope | Permissions |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `admin@smarthome.io` | `Admin@123` | Tenant 1 (Primary Home) | Full CRUD, State Toggle, IoT Simulator Control |
+| **HomeOwner** | `user@smarthome.io` | `User@123` | Tenant 1 (Primary Home) | View Devices, Add/Edit Devices, Toggle State |
+| **Guest** | `guest@smarthome.io` | `Guest@123` | Tenant 2 (Demo Studio Home) | Read-Only View on isolated second household |
+
+---
+
+## 🗺️ Scaling Roadmap & Presentation Guides
+
+- **Scaling Roadmap:** [SCALING_ROADMAP.md](SCALING_ROADMAP.md) — 7-phase enterprise expansion plan.
+- **Presentation Guide:** [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md) — Step-by-step demo script, talking points, and evaluator Q&A.
+- **Implementation Walkthrough:** [walkthrough.md](file:///Users/shubh/.gemini/antigravity-ide/brain/2f6f1d23-387f-4854-9e51-48dbb9c576ba/walkthrough.md) — Technical details of completed phases.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Run the Application
 
 ```bash
-git clone https://github.com/<your-username>/SmartHomeApplianceDashboard.git
-cd SmartHomeApplianceDashboard/ApplianceDashboard
-dotnet run
+cd /Users/shubh/Desktop/SmartHomeApplianceDashboard
+dotnet run --project src/SmartHome.Api/SmartHome.Api.csproj
 ```
 
-### Connect to SQL Server (optional)
+- **Live Web Dashboard:** `https://localhost:<port>/`
+- **Swagger OpenAPI:** `https://localhost:<port>/swagger`
+- **SignalR Hub:** `https://localhost:<port>/hubs/appliances`
+- **Health Probe:** `https://localhost:<port>/health`
 
-1. Run `Database/schema.sql` against your SQL Server instance
-2. Set the connection string in `appsettings.json`:
+### 2. Run the NUnit Test Suite
 
-```json
-"ConnectionStrings": {
-  "ApplianceDb": "Server=localhost;Database=ApplianceDashboard;Trusted_Connection=True;"
-}
+```bash
+dotnet test SmartHome.slnx
 ```
 
-## Project Structure
+---
+
+## 🏛️ Clean Architecture Structure
 
 ```
-ApplianceDashboard/
-├── Controllers/        # MVC + Web API controllers
-├── Models/             # Appliance entity
-├── Services/           # Business logic layer
-├── Repositories/       # IApplianceRepository, ADO.NET + In-Memory implementations
-├── Views/              # Razor views (HTML5 + Bootstrap)
-├── wwwroot/            # CSS, JS static assets
-└── Database/           # SQL schema & seed script
+SmartHome.slnx
+├── src/
+│   ├── SmartHome.Domain/          # Pure Entities (Appliance, Room, User, ApplianceAuditLog), Enums (UserRole, AuditAction)
+│   ├── SmartHome.Application/     # DTOs, FluentValidation, Business Logic (ApplianceService, IAuthService), Interfaces
+│   ├── SmartHome.Infrastructure/  # Async Dapper/SqlClient, JWT Token Service, MQTT Ingestion Worker, IoT Simulator Worker
+│   └── SmartHome.Api/             # REST Web API, SignalR Hubs, JWT & Rate Limiting Middleware, Swagger UI, Razor UI
+└── tests/
+    ├── SmartHome.UnitTests/       # NUnit Unit Tests (Services, Validators, JWT Tokens, MQTT Parser)
+    └── SmartHome.IntegrationTests/# WebApplicationFactory API, Auth & SignalR WebSocket Integration Tests
 ```
 
-## API Endpoints
+---
 
-| Method | Route | Description |
-|--------|-------|-------------|
-| GET | `/api/appliances` | Get all appliances |
-| GET | `/api/appliances/{id}` | Get by ID |
-| GET | `/api/appliances/stats` | Dashboard stats |
-| POST | `/api/appliances` | Create appliance |
-| PUT | `/api/appliances/{id}` | Update appliance |
-| DELETE | `/api/appliances/{id}` | Delete appliance |
-| PATCH | `/api/appliances/{id}/toggle` | Toggle ON/OFF |
+## 📡 REST API Endpoints
+
+| Method | Route | Auth / Role | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Anonymous | Authenticate and obtain JWT Bearer Token |
+| `GET` | `/api/auth/me` | Authenticated | Get current user profile and role |
+| `GET` | `/health` | Anonymous | Application Health Probe |
+| `GET` | `/api/appliances` | Anonymous / Scoped | Get all appliances (scoped by tenant) |
+| `GET` | `/api/appliances/{id}` | Anonymous / Scoped | Get appliance by ID |
+| `GET` | `/api/appliances/stats` | Anonymous / Scoped | Dashboard telemetry stats (active devices, total watts, room breakdown) |
+| `POST` | `/api/appliances` | Admin, HomeOwner | Create appliance (validated with FluentValidation) |
+| `PUT` | `/api/appliances/{id}` | Admin, HomeOwner | Update appliance details |
+| `DELETE` | `/api/appliances/{id}` | Admin Only | Delete appliance |
+| `PATCH` | `/api/appliances/{id}/toggle` | Admin, HomeOwner | Toggle appliance power ON/OFF |
+| `GET` | `/api/simulator` | Anonymous | Inspect IoT Simulator status |
+| `POST` | `/api/simulator/start` | Admin, HomeOwner | Start background power simulation |
+| `POST` | `/api/simulator/stop` | Admin Only | Stop background power simulation |

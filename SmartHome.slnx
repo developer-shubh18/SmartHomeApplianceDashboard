@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SmartHome.Api/SmartHome.Api.csproj" />
+    <Project Path="src/SmartHome.Application/SmartHome.Application.csproj" />
+    <Project Path="src/SmartHome.Domain/SmartHome.Domain.csproj" />
+    <Project Path="src/SmartHome.Infrastructure/SmartHome.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SmartHome.IntegrationTests/SmartHome.IntegrationTests.csproj" />
+    <Project Path="tests/SmartHome.UnitTests/SmartHome.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+/* ── Cards ─────────────────────────────────────────────── */
+.card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,.12);
+}
+
+/* ── Table ─────────────────────────────────────────────── */
+#applianceTable tbody tr {
+    transition: background-color 0.1s;
+}
+#applianceTable tbody tr:hover {
+    background-color: #f0f4ff;
+}
+
+/* ── Badge pulse for ON state ──────────────────────────── */
+.badge.bg-success {
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.7; }
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+.footer {
+    font-size: .85rem;
+}
+
+/* ── Responsive table scroll on small screens ──────────── */
+@media (max-width: 576px) {
+    .table-responsive-wrapper { overflow-x: auto; }
+}

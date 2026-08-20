@@ -1,48 +1,104 @@
-# ── Build output ─────────────────────────────────────────
-bin/
-obj/
-out/
+# ====================================================================
+# Smart Home Appliance Dashboard - Comprehensive .gitignore
+# Optimized for .NET 10 (C#), ASP.NET Core, Angular/Node, & Multi-OS
+# ====================================================================
 
-# ── .NET / Visual Studio ──────────────────────────────────
-*.user
+# ── .NET & C# Build Outputs ──────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+dist/
+
+# ── Visual Studio & IDE Workspace Files ──────────────────────────────
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
 *.suo
+*.user
 *.userosscache
 *.sln.docstates
-.vs/
+*.userprefs
+*.DotSettings.user
 *.rsuser
-.idea/
+_ReSharper*/
+*.resharper*
 
-# ── NuGet ─────────────────────────────────────────────────
+# ── NuGet & Package Caches ───────────────────────────────────────────
 *.nupkg
 *.snupkg
+*.nuget.props
+*.nuget.targets
 project.lock.json
 project.fragment.lock.json
 artifacts/
 packages/
 !**/packages/build/
 
-# ── ASP.NET Core ──────────────────────────────────────────
-**/wwwroot/lib/
-appsettings.Development.json
-
-# ── Secrets / Environment ─────────────────────────────────
-*.env
-*.env.local
-secrets.json
-**/secrets.json
-
-# ── macOS ─────────────────────────────────────────────────
-.DS_Store
-.AppleDouble
-.LSOverride
-Thumbs.db
-
-# ── Logs ──────────────────────────────────────────────────
-*.log
-logs/
-
-# ── Test results ──────────────────────────────────────────
-TestResults/
+# ── Automated Testing & Code Coverage ────────────────────────────────
+[Tt]est[Rr]esults/
+*.trx
 coverage/
 *.coverage
 *.coveragexml
+*.lcov
+cobertura.xml
+
+# ── Node.js & Angular Frontend ───────────────────────────────────────
+node_modules/
+.angular/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+.cache/
+
+# ── Secrets, Sensitive Configurations & Local Overrides ──────────────
+*.env
+*.env.local
+*.env.*.local
+secrets.json
+**/secrets.json
+appsettings.Production.json
+appsettings.*.local.json
+*.pfx
+*.certificate
+
+# ── Logs & Temporary Files ───────────────────────────────────────────
+*.log
+logs/
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# ── Operating System Files ───────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+
+# Linux
+*~
+.directory

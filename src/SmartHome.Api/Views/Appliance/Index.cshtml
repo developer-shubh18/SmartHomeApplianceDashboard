@@ -1,0 +1,295 @@
+@model IReadOnlyList<SmartHome.Application.DTOs.ApplianceDto>
+@{
+    ViewData["Title"] = "Smart Home Appliance Dashboard";
+    var stats = (SmartHome.Application.DTOs.DashboardStatsDto)ViewBag.Stats;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="fw-bold mb-0">⚡ Smart Home Live Dashboard</h2>
+            <span id="connectionBadge" class="badge bg-secondary">Connecting...</span>
+        </div>
+        <p class="text-muted mb-0 small">Real-Time WebSocket Power Telemetry & Remote Control</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <div class="form-check form-switch me-2 p-2 bg-white rounded shadow-sm border">
+            <input class="form-check-input ms-0 me-2" type="checkbox" id="simulatorToggle" checked>
+            <label class="form-check-label small fw-bold" for="simulatorToggle">IoT Simulator</label>
+        </div>
+        <a href="/swagger" class="btn btn-outline-info" target="_blank">📄 Swagger API</a>
+        <a asp-action="Create" class="btn btn-primary shadow-sm">+ Add Appliance</a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4 g-3">
+    <div class="col-md-4">
+        <div class="card text-white bg-success h-100 shadow-sm border-0 position-relative overflow-hidden">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small opacity-75">Active Appliances</h6>
+                <p class="card-text display-6 fw-bold mb-0" id="statActiveCount">@stats.ActiveDevices / @stats.TotalDevices</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning h-100 shadow-sm border-0 position-relative overflow-hidden">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small opacity-75">Total Active Power</h6>
+                <p class="card-text display-6 fw-bold mb-0" id="statTotalWatts">@stats.TotalActivePowerWatts W</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info h-100 shadow-sm border-0 position-relative overflow-hidden">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small opacity-75">Configured Rooms</h6>
+                <p class="card-text display-6 fw-bold mb-0" id="statRoomCount">@stats.RoomPowerBreakdown.Count</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Power by Room Chart -->
+<div class="card mb-4 shadow-sm border-0">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="card-title fw-bold mb-0">Power Consumption by Room (Active Watts)</h6>
+            <span class="badge bg-light text-dark border small" id="chartLiveIndicator">🟢 Live Stream Active</span>
+        </div>
+        <canvas id="roomChart" height="70"></canvas>
+    </div>
+</div>
+
+<!-- Live Search -->
+<div class="mb-3">
+    <input id="searchInput" type="text" class="form-control form-control-lg shadow-sm" placeholder="🔍 Search appliances by name or room…" />
+</div>
+
+<!-- Appliance Table -->
+<div class="card shadow-sm border-0 overflow-hidden">
+    <table class="table table-hover mb-0" id="applianceTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Appliance Name</th>
+                <th>Room</th>
+                <th>Status</th>
+                <th>Live Power</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="applianceTableBody">
+            @foreach (var a in Model)
+            {
+                <tr id="appliance-row-@a.Id" data-id="@a.Id">
+                    <td class="fw-semibold align-middle name-cell">@a.Name</td>
+                    <td class="align-middle room-cell"><span class="badge bg-light text-dark border">@a.Room</span></td>
+                    <td class="align-middle status-cell">
+                        <span class="badge @(a.IsOn ? "bg-success" : "bg-secondary")">
+                            @(a.IsOn ? "● ACTIVE (ON)" : "○ STANDBY (OFF)")
+                        </span>
+                    </td>
+                    <td class="align-middle fw-bold power-cell">
+                        <span class="power-val">@a.PowerWatts</span> W
+                    </td>
+                    <td class="text-end align-middle actions-cell">
+                        <button type="button" class="btn btn-sm @(a.IsOn ? "btn-warning" : "btn-success") toggle-btn" onclick="toggleAppliance(@a.Id)">
+                            @(a.IsOn ? "Turn Off" : "Turn On")
+                        </button>
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+
+<script>
+    // ── 1. Initialize Chart.js ────────────────────────────────────────────────
+    let initialStats = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        stats.RoomPowerBreakdown.Select(r => new { room = r.Room, watts = r.TotalWatts })
+    ));
+
+    const ctx = document.getElementById('roomChart').getContext('2d');
+    const roomChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: initialStats.map(r => r.room),
+            datasets: [{
+                label: 'Watts (Active)',
+                data: initialStats.map(r => r.watts),
+                backgroundColor: ['#198754','#0dcaf0','#ffc107','#dc3545','#6f42c1','#20c997','#fd7e14'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: { duration: 400 },
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Watts (W)' } }
+            }
+        }
+    });
+
+    // ── 2. Live Search Filter ─────────────────────────────────────────────────
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#applianceTable tbody tr').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(q) ? '' : 'none';
+        });
+    });
+
+    // ── 3. Toggle via REST API (Instant AJAX + SignalR broadcast) ────────────
+    async function toggleAppliance(id) {
+        try {
+            const res = await fetch(`/api/appliances/${id}/toggle`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) console.error('Toggle failed');
+        } catch (e) {
+            console.error('Error toggling appliance:', e);
+        }
+    }
+
+    // ── 4. SignalR Real-Time Connection ──────────────────────────────────────
+    const connectionBadge = document.getElementById('connectionBadge');
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/hubs/appliances")
+        .withAutomaticReconnect([0, 2000, 5000, 10000])
+        .build();
+
+    function setConnectionStatus(connected) {
+        if (connected) {
+            connectionBadge.className = "badge bg-success";
+            connectionBadge.textContent = "🟢 Live Connected";
+        } else {
+            connectionBadge.className = "badge bg-danger";
+            connectionBadge.textContent = "🔴 Disconnected";
+        }
+    }
+
+    // ── 5. SignalR Event Handlers ────────────────────────────────────────────
+
+    // A. Appliance Toggled
+    connection.on("ApplianceToggled", function (appliance) {
+        const row = document.getElementById(`appliance-row-${appliance.id}`);
+        if (row) {
+            const statusCell = row.querySelector('.status-cell');
+            const toggleBtn = row.querySelector('.toggle-btn');
+            const powerVal = row.querySelector('.power-val');
+
+            if (statusCell) {
+                statusCell.innerHTML = `<span class="badge ${appliance.isOn ? 'bg-success' : 'bg-secondary'}">${appliance.isOn ? '● ACTIVE (ON)' : '○ STANDBY (OFF)'}</span>`;
+            }
+            if (toggleBtn) {
+                toggleBtn.className = `btn btn-sm ${appliance.isOn ? 'btn-warning' : 'btn-success'} toggle-btn`;
+                toggleBtn.textContent = appliance.isOn ? 'Turn Off' : 'Turn On';
+            }
+            if (powerVal) {
+                powerVal.textContent = appliance.powerWatts;
+            }
+
+            // Flash row animation
+            row.classList.add('table-warning');
+            setTimeout(() => row.classList.remove('table-warning'), 600);
+        }
+    });
+
+    // B. Telemetry Received (Live Simulated Wattage Stream)
+    connection.on("TelemetryReceived", function (telemetry) {
+        const row = document.getElementById(`appliance-row-${telemetry.applianceId}`);
+        if (row) {
+            const powerVal = row.querySelector('.power-val');
+            if (powerVal) {
+                powerVal.textContent = telemetry.watts;
+            }
+        }
+    });
+
+    // C. Stats Changed
+    connection.on("StatsChanged", function (stats) {
+        document.getElementById('statActiveCount').textContent = `${stats.activeDevices} / ${stats.totalDevices}`;
+        document.getElementById('statTotalWatts').textContent = `${stats.totalActivePowerWatts} W`;
+        document.getElementById('statRoomCount').textContent = stats.roomPowerBreakdown.length;
+
+        // Update Chart.js data
+        roomChart.data.labels = stats.roomPowerBreakdown.map(r => r.room);
+        roomChart.data.datasets[0].data = stats.roomPowerBreakdown.map(r => r.totalWatts);
+        roomChart.update();
+    });
+
+    // D. Appliance Created
+    connection.on("ApplianceCreated", function (appliance) {
+        if (!document.getElementById(`appliance-row-${appliance.id}`)) {
+            const tbody = document.getElementById('applianceTableBody');
+            const tr = document.createElement('tr');
+            tr.id = `appliance-row-${appliance.id}`;
+            tr.dataset.id = appliance.id;
+            tr.className = 'table-success';
+            tr.innerHTML = `
+                <td class="fw-semibold align-middle name-cell">${appliance.name}</td>
+                <td class="align-middle room-cell"><span class="badge bg-light text-dark border">${appliance.room}</span></td>
+                <td class="align-middle status-cell">
+                    <span class="badge ${appliance.isOn ? 'bg-success' : 'bg-secondary'}">
+                        ${appliance.isOn ? '● ACTIVE (ON)' : '○ STANDBY (OFF)'}
+                    </span>
+                </td>
+                <td class="align-middle fw-bold power-cell">
+                    <span class="power-val">${appliance.powerWatts}</span> W
+                </td>
+                <td class="text-end align-middle actions-cell">
+                    <button type="button" class="btn btn-sm ${appliance.isOn ? 'btn-warning' : 'btn-success'} toggle-btn" onclick="toggleAppliance(${appliance.id})">
+                        ${appliance.isOn ? 'Turn Off' : 'Turn On'}
+                    </button>
+                    <a href="/Appliance/Edit/${appliance.id}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a href="/Appliance/Delete/${appliance.id}" class="btn btn-sm btn-outline-danger">Delete</a>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            setTimeout(() => tr.classList.remove('table-success'), 1200);
+        }
+    });
+
+    // E. Appliance Deleted
+    connection.on("ApplianceDeleted", function (id) {
+        const row = document.getElementById(`appliance-row-${id}`);
+        if (row) {
+            row.classList.add('table-danger');
+            setTimeout(() => row.remove(), 400);
+        }
+    });
+
+    // ── 6. Start SignalR Connection ──────────────────────────────────────────
+    connection.start()
+        .then(() => setConnectionStatus(true))
+        .catch(err => {
+            console.error("SignalR Connection Error:", err);
+            setConnectionStatus(false);
+        });
+
+    connection.onreconnected(() => setConnectionStatus(true));
+    connection.onreconnecting(() => {
+        connectionBadge.className = "badge bg-warning text-dark";
+        connectionBadge.textContent = "🟡 Reconnecting...";
+    });
+    connection.onclose(() => setConnectionStatus(false));
+
+    // ── 7. IoT Simulator Switch ───────────────────────────────────────────────
+    document.getElementById('simulatorToggle').addEventListener('change', async function () {
+        const isEnabled = this.checked;
+        const endpoint = isEnabled ? '/api/simulator/start' : '/api/simulator/stop';
+        await fetch(endpoint, { method: 'POST' });
+    });
+</script>
+}

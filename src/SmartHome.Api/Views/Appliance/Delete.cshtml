@@ -1,0 +1,43 @@
+@model SmartHome.Application.DTOs.ApplianceDto
+@{
+    ViewData["Title"] = "Delete Appliance";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Delete Appliance</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="fs-5">Are you sure you want to delete this appliance?</p>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Name</dt>
+                    <dd class="col-sm-8 fw-bold">@Model.Name</dd>
+
+                    <dt class="col-sm-4 text-muted">Room</dt>
+                    <dd class="col-sm-8">@Model.Room</dd>
+
+                    <dt class="col-sm-4 text-muted">Power Rating</dt>
+                    <dd class="col-sm-8">@Model.PowerWatts W</dd>
+
+                    <dt class="col-sm-4 text-muted">Current State</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @(Model.IsOn ? "bg-success" : "bg-secondary")">
+                            @(Model.IsOn ? "ON" : "OFF")
+                        </span>
+                    </dd>
+                </dl>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger px-4">Confirm Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
